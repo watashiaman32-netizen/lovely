@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Quest For My Chakkara 💕</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #4a4a4a;
+        }
+
+        /* Floating background hearts */
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 22px;
+            animation: float 6s infinite linear;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Card Container */
+        .game-card {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            text-align: center;
+            max-width: 380px;
+            width: 90%;
+            z-index: 10;
+            backdrop-filter: blur(8px);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        h1 {
+            color: #ff4b72;
+            font-size: 1.7rem;
+            margin-bottom: 12px;
+        }
+
+        p {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: #555;
+            margin-bottom: 22px;
+        }
+
+        .emoji-art {
+            font-size: 3.8rem;
+            margin: 10px 0;
+        }
+
+        /* Buttons */
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            background: #ff4b72;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(255, 75, 114, 0.3);
+        }
+
+        button:hover {
+            background: #e03e61;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Minigame Heart */
+        .big-heart {
+            font-size: 5rem;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s ease;
+            display: inline-block;
+            margin: 15px 0;
+        }
+
+        .big-heart:active {
+            transform: scale(0.85);
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: #ffe0e6;
+            height: 16px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #ff4b72;
+            width: 0%;
+            transition: width 0.2s ease;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-hearts"></div>
+
+    <div id="screen1" class="game-card">
+        <div class="emoji-art">💌</div>
+        <h1>Hey My Chakkara! 💖</h1>
+        <p>I made a tiny secret game just for you. Are you ready to play?</p>
+        <div class="btn-container">
+            <button onclick="nextScreen(1, 2)">Yes, let's play! ✨</button>
+            <button onclick="nextScreen(1, 2)">Always ready for you! 🥰</button>
+        </div>
+    </div>
+
+    <div id="screen2" class="game-card hidden">
+        <div class="emoji-art">👑</div>
+        <h1>Quick Question!</h1>
+        <p>Who is the sweetest, prettiest, and most adorable person in the entire world?</p>
+        <div class="btn-container">
+            <button onclick="nextScreen(2, 3)">Me! 🙋‍♀️</button>
+            <button onclick="nextScreen(2, 3)">Your Chakkara 💕</button>
+            <button onclick="nextScreen(2, 3)">Both of us! 💑</button>
+        </div>
+    </div>
+
+    <div id="screen3" class="game-card hidden">
+        <h1>Love Meter 💓</h1>
+        <p>Tap the big heart repeatedly to fill up my love meter for you!</p>
+        <div class="progress-bar">
+            <div id="progress" class="progress-fill"></div>
+        </div>
+        <div id="heart-btn" class="big-heart" onclick="clickHeart()">💖</div>
+        <p style="font-size: 0.9rem; color: #888;">Taps left: <span id="clicks-left">10</span></p>
+    </div>
+
+    <div id="screen4" class="game-card hidden">
+        <div class="emoji-art">🧸🌷✨</div>
+        <h1>You Won My Heart!</h1>
+        <p id="final-message">
+            To my favorite person in the world... <br><br>
+            Thank you for bringing so much happiness and love into my life. I am so lucky to have you, my Chakkara! I love you so much! 💕✨
+        </p>
+        <button onclick="location.reload()">Play Again 🔄</button>
+    </div>
+
+    <script>
+        // Floating background animation
+        const bgContainer = document.getElementById('bg-hearts');
+        const hearts = ['🌸', '💖', '✨', '💕', '🌷', '💓'];
+        
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'bg-heart';
+            heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            bgContainer.appendChild(heart);
+        }
+
+        // Screen Navigation
+        function nextScreen(current, next) {
+            document.getElementById(`screen${current}`).classList.add('hidden');
+            const nextEl = document.getElementById(`screen${next}`);
+            nextEl.classList.remove('hidden');
+            nextEl.style.animation = 'none';
+            nextEl.offsetHeight; /* trigger reflow */
+            nextEl.style.animation = null; 
+        }
+
+        // Heart Clicker Game Logic
+        let clicksLeft = 10;
+        const totalClicks = 10;
+
+        function clickHeart() {
+            if (clicksLeft > 0) {
+                clicksLeft--;
+                document.getElementById('clicks-left').innerText = clicksLeft;
+                
+                // Update progress bar
+                let percent = ((totalClicks - clicksLeft) / totalClicks) * 100;
+                document.getElementById('progress').style.width = percent + '%';
+
+                // Bounce effect
+                const heart = document.getElementById('heart-btn');
+                heart.style.transform = 'scale(1.25)';
+                setTimeout(() => heart.style.transform = 'scale(1)', 100);
+
+                if (clicksLeft === 0) {
+                    setTimeout(() => {
+                        nextScreen(3, 4);
+                    }, 400);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
